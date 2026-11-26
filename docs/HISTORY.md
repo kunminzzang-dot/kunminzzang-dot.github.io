@@ -40,3 +40,5 @@ Claude와의 대화(2026-10-25 ~ )에서 내린 결정을 날짜순으로 정리
 
 ## 2026-11-26
 - 이 문서들(CLAUDE.md, docs/) 작성 — 대화 기록을 저장소로 옮김.
+- 공유 미리보기: 홈·Work는 `src/static/og.jpg`(1200×630, 흰 바탕 + 파비콘 마크 + “Form follows function”), 상세는 커버를 1200×630 가운데 크롭한 `og/<code>.jpg`. 설명은 본문 첫 문단(140자).
+- `build.py`가 `sitemap.xml`(홈+Work+상세), `robots.txt`를 생성.

@@ -158,7 +158,42 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.card img,.card .go{transition:none}}
 '''
 
-def head(title, extra=''):
+SITE = 'https://kunminzzang.com/'
+DESC = 'Kunminzzang — 서울에서 활동하는 그래픽 디자이너 이근민의 포트폴리오. 브랜딩, 타이포그래피, 콘텐츠, 모션.'
+def seo(title, desc, path='', img='og.jpg'):
+    e = H.escape
+    return f'''<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{SITE}{path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kunminzzang">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:image" content="{SITE}{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{SITE}{img}">'''
+
+def og_image(p):
+    """1200x630 share image, centre crop of the cover."""
+    src, dst = out(f'c/{p["code"]}.jpg'), out(f'og/{p["code"]}.jpg')
+    if not os.path.exists(src) or fresh(src, dst): return
+    im = flat(Image.open(src)); r = 1200 / 630
+    if im.width / im.height > r: w = round(im.height * r); im = im.crop(((im.width - w) // 2, 0, (im.width - w) // 2 + w, im.height))
+    else: h = round(im.width / r); im = im.crop((0, (im.height - h) // 2, im.width, (im.height - h) // 2 + h))
+    im.resize((1200, 630), Image.LANCZOS).save(dst, 'JPEG', quality=85, optimize=True, progressive=True)
+
+def describe(p):
+    if p['body']:
+        t = re.sub(r'\s+', ' ', p['body'][0])
+        return t if len(t) <= 140 else t[:139].rstrip() + '…'
+    return f"{p['title']} — {' · '.join([p['year']] + p['tags'])}. 그래픽 디자이너 이근민(Kunminzzang)의 작업."
+
+def head(title, extra='', path='', desc=DESC, img='og.jpg'):
     return f'''<!doctype html>
 <html lang="ko">
 <head>
@@ -169,6 +204,7 @@ def head(title, extra=''):
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
 <title>{H.escape(title)}</title>
+{seo(title, desc, path, img)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Instrument+Serif&display=swap" rel="stylesheet">
@@ -454,7 +490,7 @@ os.makedirs(DIST, exist_ok=True)
 GAL = {}
 for p in ALL: GAL[p['code']] = build_media(p)
 
-work = head('Work — Kunminzzang', WORK_CSS) + f'''<div class="page"><main id="top">
+work = head('Work — Kunminzzang', WORK_CSS, 'work.html', 'Selected Work — 2015년부터 지금까지의 브랜딩, 패키지, 타이포그래피, 콘텐츠 작업. 그래픽 디자이너 이근민(Kunminzzang).') + f'''<div class="page"><main id="top">
   <section class="intro wrap" aria-labelledby="t">
     <h1 id="t">Selected<br>Work</h1>
     <p>A <b>curated</b> collection of projects across <b>branding</b>, packaging, <b>type</b> and contents, 2015 to now.</p>
@@ -471,7 +507,8 @@ for i, p in enumerate(P):
     cov, rest = imgs[0], imgs[1:]
     nxt = [P[(i + 1) % len(P)], P[(i + 2) % len(P)]]
     shots = ''.join('    ' + shot(g, f'{H.escape(n)} {k+2}') + '\n' for k, g in enumerate(rest))
-    page = head(f'{n} — Kunminzzang', DETAIL_CSS) + f'''<main id="top">
+    og_image(p)
+    page = head(f'{n} — Kunminzzang', DETAIL_CSS, f'p-{p["slug"]}.html', describe(p), f'og/{p["code"]}.jpg') + f'''<main id="top">
   <div class="ttl-row wrap"><h1 class="ttl">{H.escape(n)}</h1><div class="ttl-meta"><span>{p['year']}</span>{''.join(f'<span>{t}</span>' for t in p['tags'])}</div></div>
   <div class="wrap">
     {shot(cov, H.escape(n) + ' 대표 이미지', False)}
@@ -525,4 +562,9 @@ for r, _, fs in os.walk('src/static'):
     for f in fs:
         s_ = os.path.join(r, f); d_ = out(os.path.relpath(s_, 'src/static'))
         if not fresh(s_, d_): shutil.copy(s_, d_)
+# ---------- sitemap / robots ----------
+urls = [SITE, SITE + 'work.html'] + [f'{SITE}p-{p["slug"]}.html' for p in P]
+open(os.path.join(DIST, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+open(os.path.join(DIST, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')
 print(f'built {len(P)} projects, {len(feats)} featured -> {DIST}/')

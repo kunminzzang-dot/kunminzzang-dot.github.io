@@ -1,8 +1,9 @@
 # TODO.md
 
 ## 사이트 (작업자가 할 일)
-- [ ] 공유 미리보기: `og:title`, `og:description`, `og:image`(1200×630), `twitter:card`
-- [ ] `sitemap.xml`, `robots.txt` 생성 → Google Search Console 등록 (사용자 구글 계정 승인 필요)
+- [x] 공유 미리보기 og/twitter 태그 (2026-11-26)
+- [x] `sitemap.xml`, `robots.txt` 빌드 시 자동 생성 (2026-11-26)
+- [ ] Google Search Console 등록 + sitemap 제출 (사용자 구글 계정 필요)
 - [ ] 모바일 전체 점검 (최근 변경 다수가 데스크톱만 확인됨)
 - [ ] 상세 시트/상세 페이지 이미지 체감 속도 점검
 
