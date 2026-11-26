@@ -39,3 +39,6 @@ pip install pillow pyyaml   # ffmpeg도 필요
 python3 build.py
 cd dist && python3 -m http.server
 ```
+
+## 작업 기록
+AI 어시스턴트용 안내는 `CLAUDE.md`, 결정 기록·디자인 규칙·할 일은 `docs/` 참고.
